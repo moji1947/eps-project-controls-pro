@@ -1,122 +1,77 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useMemo, useRef, useState } from 'react'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  AlertTriangle, ArrowLeft, ArrowUpRight, BarChart3, Bell, Building2, CalendarDays,
+  CheckCircle2, ChevronDown, FileText, FolderOpen,
+  LayoutDashboard, LogOut, Menu, Plus, ReceiptText, Search, ShieldCheck, Truck, Upload, X,
+} from 'lucide-react'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const nav = [
+  ['overview', 'Overview', LayoutDashboard], ['schedule', 'Schedule', CalendarDays], ['wbs', 'WBS', BarChart3],
+  ['quality', 'Quality', ShieldCheck], ['cost', 'Cost', ReceiptText], ['delivery', 'Delivery', Truck],
+  ['photos', 'Photos', FolderOpen], ['documents', 'Documents', FileText],
+]
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+const defaultProjects = [
+  { id: 'NKC-01', name: 'Nong Khae Cement Works', client: 'Siam Cement Group', progress: 58, state: 'At risk', risk: 6, budget: '฿ 510m' },
+  { id: 'LMB-04', name: 'Lampang Materials Plant', client: 'Thai Materials Co.', progress: 76, state: 'On track', risk: 2, budget: '฿ 284m' },
+  { id: 'RYP-02', name: 'Rayong Packaging Line', client: 'Eastern Industrial', progress: 33, state: 'Watch', risk: 4, budget: '฿ 168m' },
+]
 
-      <div className="ticks"></div>
+const chartData = [
+  { m: 'Feb', plan: 7, actual: 6, forecast: 6 }, { m: 'Mar', plan: 16, actual: 13, forecast: 13 },
+  { m: 'Apr', plan: 29, actual: 25, forecast: 25 }, { m: 'May', plan: 43, actual: 37, forecast: 37 },
+  { m: 'Jun', plan: 57, actual: 49, forecast: 50 }, { m: 'Jul', plan: 69, actual: 58, forecast: 61 },
+  { m: 'Aug', plan: 80, actual: null, forecast: 70 }, { m: 'Sep', plan: 91, actual: null, forecast: 80 },
+]
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+const workstreams = [
+  ['Raw mill foundations', 'WBS 2.1', 76, 'good'], ['Crusher area', 'WBS 3.1', 61, 'watch'],
+  ['Kiln section', 'WBS 4.2', 42, 'risk'], ['Preheater tower', 'WBS 5.1', 54, 'watch'],
+]
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const priorityItems = [
+  ['Foundation pour sequence needs recovery plan', 'Civil team', 'Today', 'risk'],
+  ['Steel erection inspection awaiting sign-off', 'QA/QC', '18 Jul', 'watch'],
+  ['Kiln shell delivery ETA changed', 'Procurement', '19 Jul', 'watch'],
+  ['Mechanical package documentation received', 'Engineering', '22 Jul', 'info'],
+]
+
+const baseDocs = [
+  { id: 'D-241', name: 'Structural IFC package Rev.04', type: 'Drawing', date: '14 Jul 2025', size: '2.4 MB' },
+  { id: 'R-118', name: 'Weekly progress report 28', type: 'Report', date: '12 Jul 2025', size: '840 KB' },
+  { id: 'Q-089', name: 'Concrete cube test results', type: 'Quality', date: '11 Jul 2025', size: '1.1 MB' },
+]
+
+function Status({ tone = 'neutral', children }) { return <span className={`status status--${tone}`}><i />{children}</span> }
+function IconButton({ label, children, ...props }) { return <button className="icon-button" aria-label={label} {...props}>{children}</button> }
+function PrimaryButton({ children, ...props }) { return <button className="button button--primary" {...props}>{children}</button> }
+
+function Login({ onLogin }) {
+  return <main className="login"><section><div className="login__brand"><span>EP</span><b>EPS Project Controls</b></div><p className="eyebrow">PROJECT OPERATIONS</p><h1>Run the work, not the report chase.</h1><p className="login__copy">A single professional workspace for programme, quality, commercial, and delivery decisions.</p><div className="login__proof"><CheckCircle2 />Active programme visibility <CheckCircle2 />Exception-led coordination</div></section><form className="login-card" onSubmit={(event) => { event.preventDefault(); onLogin() }}><div><p className="eyebrow">WELCOME BACK</p><h2>Sign in to project controls</h2></div><label>Work email<input type="email" defaultValue="pm@eps.co.th" required /></label><label>Password<input type="password" defaultValue="project-controls" required /></label><PrimaryButton type="submit">Continue <ArrowUpRight size={16}/></PrimaryButton><p className="login-card__note">Demo workspace · no credentials are sent anywhere.</p></form></main>
 }
 
+function Portfolio({ projects, onOpen, onLogout, onAdd, onRemove }) {
+  const [adding, setAdding] = useState(false)
+  const [name, setName] = useState('')
+  return <main className="portfolio"><header className="portfolio__header"><div className="brand"><span>EP</span><b>EPS Project Controls</b></div><div><IconButton label="Notifications"><Bell size={18}/></IconButton><button className="account" onClick={onLogout}>PN <LogOut size={15}/></button></div></header><section className="portfolio__hero"><div><p className="eyebrow">PROJECT PORTFOLIO</p><h1>Control what matters next.</h1><p>Open a project to review the operational picture, risks, and recovery actions.</p></div><PrimaryButton onClick={() => setAdding(true)}><Plus size={16}/>New project</PrimaryButton></section>{adding && <form className="new-project" onSubmit={(event) => { event.preventDefault(); if (name.trim()) { onAdd(name.trim()); setName(''); setAdding(false) } }}><input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="Project name"/><PrimaryButton type="submit">Create project</PrimaryButton><button type="button" className="link-button" onClick={() => setAdding(false)}>Cancel</button></form>}<section className="portfolio-grid">{projects.map((project) => <article className="project-card" key={project.id}><div className="project-card__top"><span className="project-mark"><Building2 size={18}/></span><Status tone={project.state === 'On track' ? 'good' : project.state === 'Watch' ? 'watch' : 'risk'}>{project.state}</Status></div><h2>{project.name}</h2><p>{project.id} · {project.client}</p><div className="project-progress"><span>Physical progress</span><b>{project.progress}%</b><div><i style={{ width: `${project.progress}%` }}/></div></div><div className="project-card__foot"><span><AlertTriangle size={15}/>{project.risk} open risks</span><b>{project.budget}</b></div><div className="project-card__actions"><button className="button button--secondary" onClick={() => onOpen(project.id)}>Open workspace <ArrowUpRight size={15}/></button>{project.id.startsWith('NEW') && <IconButton label={`Delete ${project.name}`} onClick={() => onRemove(project.id)}><X size={16}/></IconButton>}</div></article>)}</section></main>
+}
+
+function Overview({ project }) { return <><PageTitle label="PROJECT OVERVIEW" title={project.name}/><div className="health-strip"><Health label="Schedule" value="18 days" sub="Forecast delay" tone="risk"/><Health label="Physical progress" value="58.4%" sub="Plan 69.0%" tone="risk"/><Health label="Cost committed" value="฿ 418.6m" sub="82% approved budget" tone="info"/><Health label="Quality closeout" value="86%" sub="4 actions open" tone="watch"/></div><div className="overview-grid"><section className="panel performance"><PanelHeading title="Schedule performance" sub="Cumulative physical completion · plan vs actual vs forecast"/><div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 10, left: -22, bottom: 0 }}><defs><linearGradient id="forecast" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#4c46b8" stopOpacity=".18"/><stop offset="1" stopColor="#4c46b8" stopOpacity="0"/></linearGradient></defs><CartesianGrid vertical={false} stroke="#e3e5ed"/><XAxis dataKey="m" tickLine={false} axisLine={false} tick={{fontSize:11, fill:'#667085'}}/><YAxis domain={[0,100]} tickLine={false} axisLine={false} tick={{fontSize:11, fill:'#667085'}} tickFormatter={(v) => `${v}%`}/><Tooltip formatter={(v) => `${v}%`}/><Area dataKey="plan" stroke="#98a2b3" strokeDasharray="5 5" fill="none"/><Area dataKey="actual" stroke="#27228d" strokeWidth={3} fill="none" connectNulls/><Area dataKey="forecast" stroke="#625ed4" strokeWidth={2} fill="url(#forecast)" strokeDasharray="4 4" connectNulls/></AreaChart></ResponsiveContainer></div></section><PriorityPanel/></div><section className="panel"><PanelHeading title="Workstream variance" sub="Scope-level performance signals requiring PM review" action="Open WBS"/><div className="workstream-table">{workstreams.map(([name, id, progress, tone]) => <div key={id}><span className={`barline barline--${tone}`}/><b>{name}</b><small>{id}</small><div className="mini-progress"><i style={{width:`${progress}%`}}/></div><Status tone={tone}>{progress}% complete</Status><ArrowUpRight size={16}/></div>)}</div></section><section className="panel milestones"><PanelHeading title="Milestones" sub="Contract commitments and forecast dates" action="View register"/><DataTable headers={['Milestone','Planned','Forecast','Completion','Status']} rows={[['Foundation complete','30 Apr','08 May','100%','Delayed'],['Steel erection 50%','30 Jun','12 Jul','63%','Watch'],['Mechanical commissioning','30 Aug','02 Sep','18%','At risk'],['Substantial completion','15 Oct','18 Nov','—','At risk']]}/></section></> }
+function Health({ label, value, sub, tone }) { return <div><Status tone={tone}>{label}</Status><strong>{value}</strong><span>{sub}</span></div> }
+function PriorityPanel() { return <section className="panel priority"><PanelHeading title="Priority actions" sub="Decisions or recovery actions due now"/>{priorityItems.map(([title, owner, due, tone]) => <button className="priority-row" key={title}><span className={`priority-icon priority-icon--${tone}`}>{tone === 'risk' ? <AlertTriangle size={16}/> : <CheckCircle2 size={16}/>}</span><span><b>{title}</b><small>{owner} · due {due}</small></span><ArrowUpRight size={16}/></button>)}<button className="link-button">View risk register <ArrowUpRight size={15}/></button></section> }
+function PanelHeading({ title, sub, action }) { return <div className="panel-heading"><div><h2>{title}</h2><p>{sub}</p></div>{action && <button className="link-button">{action} <ArrowUpRight size={15}/></button>}</div> }
+function PageTitle({ label, title, children }) { return <div className="page-title"><div><p className="eyebrow">{label}</p><h1>{title}</h1></div>{children}</div> }
+function DataTable({ headers, rows }) { return <div className="table-scroll"><table><thead><tr>{headers.map((head) => <th key={head}>{head}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row[0]}>{row.map((cell, index) => <td key={`${cell}-${index}`}>{index === row.length - 1 ? <Status tone={cell === 'Delayed' || cell === 'At risk' ? 'risk' : cell === 'Watch' ? 'watch' : 'good'}>{cell}</Status> : cell}</td>)}</tr>)}</tbody></table></div> }
+
+function Schedule() { const rows = [['A1000','Mobilisation','01 May','16 May','Complete'],['A1010','Site clearing','17 May','30 May','Complete'],['A1020','Excavation','26 May','12 Jun','At risk'],['A1030','Foundations','13 Jun','30 Jul','Watch'],['A1040','Structural steel','01 Jul','25 Aug','At risk']]; return <><PageTitle label="PROGRAMME" title="Schedule control"><PrimaryButton>Export schedule</PrimaryButton></PageTitle><section className="panel schedule-panel"><PanelHeading title="Integrated programme" sub="Critical activities and near-term logic"/><div className="gantt-header"><span>Activity</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span></div>{rows.map(([id, name, start, finish, state], index) => <div className="gantt-row" key={id}><span><b>{id}</b>{name}<small>{start} — {finish}</small></span><div><i className={`gantt-bar gantt-bar--${state === 'At risk' ? 'risk' : state === 'Watch' ? 'watch' : 'info'}`} style={{ marginLeft: `${index * 10 + 4}%`, width: `${48 - index * 4}%` }}/></div><Status tone={state === 'At risk' ? 'risk' : state === 'Watch' ? 'watch' : 'good'}>{state}</Status></div>)}</section></> }
+function WBS() { return <><PageTitle label="PROGRAMME" title="Work breakdown structure"><PrimaryButton>Update progress</PrimaryButton></PageTitle><section className="panel"><PanelHeading title="Scope progress" sub="Plan, actual, and variance by deliverable"/><div className="wbs-list">{workstreams.concat([['Electrical & instrumentation','WBS 6.1',31,'risk'],['Commissioning','WBS 7.0',12,'info']]).map(([name,id,value,tone]) => <div key={id}><div><b>{name}</b><small>{id} · Plan {Math.min(value+10,100)}%</small></div><div className="wbs-track"><i className="wbs-plan" style={{width:`${Math.min(value+10,100)}%`}}/><i className={`wbs-actual wbs-actual--${tone}`} style={{width:`${value}%`}}/></div><Status tone={tone}>{value}% actual</Status></div>)}</div></section></> }
+function RegisterPage({ type }) { const config = { quality:['QUALITY','Quality control','NCR register',['NCR-024','Honeycombing at crusher foundation','Civil works','Open','At risk'],['NCR-023','Rebar cover at PG-08','Civil works','Verification','Watch'],['NCR-019','Grout cube strength','Mechanical','Closed','Complete']], cost:['COMMERCIAL','Cost control','Cost commitments',['COM-084','Concrete subcontractor certificate','฿ 12.4m','Under review','Watch'],['COM-083','Structural steel delivery','฿ 8.9m','Approved','Complete'],['COM-082','Mechanical equipment advance','฿ 24.0m','Action required','At risk']], delivery:['PROCUREMENT','Delivery readiness','Package tracking',['PKG-031','Kiln shell delivery','18 Jul','Supplier delay','At risk'],['PKG-024','Raw mill drive','22 Jul','On track','Complete'],['PKG-019','Steel connection bolts','20 Jul','Expedite','Watch']] }[type]; return <><PageTitle label={config[0]} title={config[1]}><PrimaryButton><Plus size={16}/>Add record</PrimaryButton></PageTitle><div className="filterbar"><div><Search size={16}/><input placeholder={`Search ${config[2].toLowerCase()}`}/></div><button className="button button--secondary">All status <ChevronDown size={14}/></button></div><section className="panel"><PanelHeading title={config[2]} sub="Local demo data · changes stay in this browser"/><DataTable headers={['Reference','Description','Value / area','Disposition','Status']} rows={config.slice(3)}/></section></> }
+function Photos() { const [count,setCount] = useState(0); return <><PageTitle label="FIELD RECORDS" title="Site photos"><label className="button button--primary"><Upload size={16}/>Upload photos<input className="visually-hidden" type="file" multiple accept="image/*" onChange={(e)=>setCount(e.target.files.length)}/></label></PageTitle>{count>0 && <div className="notice"><CheckCircle2 size={17}/>{count} photo{count>1?'s':''} added to this local demo.</div>}<div className="photo-grid">{['Crusher area','Raw mill foundation','Kiln section','Preheater tower','Electrical substation','Site logistics'].map((name,index)=><article key={name}><div className={`photo-art photo-art--${index%3}`}><Building2 size={30}/><span>{12-index} Jul</span></div><h2>{name}</h2><p>Latest field progress record</p></article>)}</div></> }
+function Documents() { const [docs,setDocs] = useState(baseDocs); const [query,setQuery] = useState(''); const ref=useRef(); const filtered=useMemo(()=>docs.filter((doc)=>Object.values(doc).join(' ').toLowerCase().includes(query.toLowerCase())),[docs,query]); const upload=(event)=>{const next=Array.from(event.target.files||[]).map((file,index)=>({id:`NEW-${Date.now()+index}`,name:file.name,type:'Document',date:'Today',size:`${Math.max(1,Math.round(file.size/1024))} KB`}));setDocs((current)=>[...next,...current]);event.target.value=''};return <><PageTitle label="DOCUMENT CONTROL" title="Documents"><label className="button button--primary"><Upload size={16}/>Upload document<input ref={ref} className="visually-hidden" type="file" multiple onChange={upload}/></label></PageTitle><div className="filterbar"><div><Search size={16}/><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search documents"/></div><button className="button button--secondary">All types <ChevronDown size={14}/></button></div><section className="panel"><PanelHeading title="Controlled documents" sub={`${filtered.length} files available in this workspace`}/><div className="document-list">{filtered.map((doc)=><div key={doc.id}><span className="document-icon"><FileText size={18}/></span><span><b>{doc.name}</b><small>{doc.id} · {doc.date}</small></span><Status tone="info">{doc.type}</Status><span>{doc.size}</span><IconButton label={`Remove ${doc.name}`} onClick={()=>setDocs((current)=>current.filter((item)=>item.id!==doc.id))}><X size={16}/></IconButton></div>)}{!filtered.length&&<div className="empty"><FileText size={28}/><b>No documents found</b><span>Try a different search or upload a new document.</span></div>}</div></section></> }
+
+function Workspace({ project, onBack, onLogout }) { const [page,setPage]=useState('overview'); const [mobile,setMobile]=useState(false); const content={overview:<Overview project={project}/>,schedule:<Schedule/>,wbs:<WBS/>,quality:<RegisterPage type="quality"/>,cost:<RegisterPage type="cost"/>,delivery:<RegisterPage type="delivery"/>,photos:<Photos/>,documents:<Documents/>}[page]; return <div className="workspace"><aside className={mobile?'side side--open':'side'}><div className="side__brand"><span>EP</span><b>EPS <i>controls</i></b><IconButton label="Close navigation" onClick={()=>setMobile(false)}><X/></IconButton></div><button className="back" onClick={onBack}><ArrowLeft size={16}/>All projects</button><nav>{nav.map(([id,label,Icon])=><button key={id} className={page===id?'active':''} onClick={()=>{setPage(id);setMobile(false)}}><Icon size={18}/>{label}</button>)}</nav><button className="signout" onClick={onLogout}><LogOut size={17}/>Sign out</button></aside><div className="work"><header className="top"><IconButton label="Open navigation" onClick={()=>setMobile(true)}><Menu/></IconButton><button className="project-select"><Building2 size={17}/><span><b>{project.name}</b><small>{project.id} · Active programme</small></span><ChevronDown size={14}/></button><div><label className="top-search"><Search size={16}/><input placeholder="Search workspace"/></label><IconButton label="Notifications"><Bell size={18}/></IconButton><span className="user">PN</span></div></header><main>{content}</main></div></div> }
+
+function App() { const [stage,setStage]=useState('login'); const [projects,setProjects]=useState(defaultProjects); const [projectId,setProjectId]=useState(defaultProjects[0].id); const project=projects.find((item)=>item.id===projectId)||projects[0]; const addProject=(name)=>setProjects((current)=>[...current,{id:`NEW-${current.length+1}`,name,client:'New client',progress:0,state:'Watch',risk:0,budget:'Not set'}]); if(stage==='login')return <Login onLogin={()=>setStage('portfolio')}/>;if(stage==='portfolio')return <Portfolio projects={projects} onOpen={(id)=>{setProjectId(id);setStage('workspace')}} onLogout={()=>setStage('login')} onAdd={addProject} onRemove={(id)=>setProjects((current)=>current.filter((item)=>item.id!==id))}/>;return <Workspace project={project} onBack={()=>setStage('portfolio')} onLogout={()=>setStage('login')}/> }
 export default App
